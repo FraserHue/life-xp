@@ -1,6 +1,6 @@
 # Life XP
 
-A habit tracker that feels like a game. Log gym, study and café shifts to earn XP, level up, keep a streak and unlock badges and ranks.
+A productivity dashboard that feels like a game. Every feature is a block. You choose which ones you see, and they all feed the same XP and level.
 
 Built with React, TypeScript and Vite.
 
@@ -14,83 +14,80 @@ npm run dev
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Runs the app and updates it as you save files |
-| `npm test` | Runs the game rule tests once |
-| `npm run test:watch` | Re-runs tests as you save files |
+| `npm test` | Runs the tests once |
 | `npm run lint` | Looks for common mistakes |
 | `npm run build` | Type-checks, then builds the version you would put online |
 
-## The main idea
+## How it fits together
 
-The app saves one thing: a list of entries.
+There are two separate stores, each saved to `localStorage`:
 
-```ts
-{ id: "b3f1…", activityId: 1, at: 1773100800000 }
-```
+- **Data** (`life-xp:data`): what you did. Entries, quests, focus sessions, to-dos, notes, treats.
+- **Layout** (`life-xp:layout`): how it looks. Tabs, blocks, sizes, colours, theme, sound.
 
-XP, level, streaks, badges and rank are never saved. `getStats(entries, today)` calculates them on every render, so they can't disagree with the list. Deleting an entry corrects everything by itself.
+Layout code can't reach the data, so removing a block never deletes anything.
 
-The catch: changing the rules rewrites history. If gym goes from 50 to 60 XP, every past gym session is worth 60.
+XP, level, coins, streaks and badges are never saved. `getStats(data, today)` in `src/game/stats.ts` calculates them from the data. That means changing a rule, or an activity's XP, also changes the past.
 
-What happens when you tap **Gym**:
+When something earns XP, blocks call `act(title, change, undo)` from `src/store/dataStore.ts`. It compares the stats before and after, then handles the flying XP, sound, level-up and message. Blocks don't need to know about any of that.
 
-1. `LogPanel` calls `onLog`, which is `handleLog` in `App.tsx`.
-2. `handleLog` creates an entry and calls `addEntry` from `useEntries`.
-3. `useEntries` saves the new list and gives it to React with `setEntries`.
-4. React runs `App` again, `getStats` recalculates, and the screen updates.
+## Add a block
+
+1. Create `src/blocks/WaterBlock.tsx`:
+
+   ```tsx
+   import { Droplet } from "lucide-react";
+   import { defineBlock } from "./defineBlock";
+
+   function WaterBlock() {
+     return <p>Drink some water.</p>;
+   }
+
+   export default defineBlock({
+     name: "Water",
+     description: "A gentle reminder",
+     icon: Droplet,
+     defaultSize: "small",
+     Component: WaterBlock,
+   });
+   ```
+
+2. Add one line to `src/blocks/index.ts`:
+
+   ```ts
+   export { default as water } from "./WaterBlock";
+   ```
+
+It now shows up in the drawer. If the block needs to save something, add a field with a default to `dataSchema` in `src/game/data.ts`. If it should earn XP, add a loop to `getStats`.
 
 ## Where things are
 
 ```
 src/
-  App.tsx        connects everything
-  index.css      all styling; rank colours are near the top
-  game/          the rules: plain TypeScript, no React
-    activities.ts   activities and their XP
-    levels.ts       XP per level, ranks
-    badges.ts       badges
-    streaks.ts      streak counting
-    dates.ts        working with days
-    stats.ts        entries in, stats out
-    game.test.ts    tests for the rules
-  hooks/         reusable stateful logic
-  storage/       saving to and loading from the browser
-  components/    the pieces of the screen
+  blocks/      one file per block, listed in index.ts
+  components/  shared pieces: grid, drawer, dialogs, pickers
+  game/        the rules, in plain TypeScript with no screen code
+    rules.ts     every number: XP values, ranks, coins
+    data.ts      the shape of saved data
+    stats.ts     data in, XP and level out
+  layout/      tabs, blocks, starter layouts, themes
+  store/       the two stores, saving, backup
+  fx/          particles and sounds
+  hooks/       shared React logic
+  index.css    all styling; colour schemes are at the top
 ```
 
-A good reading order: `entries.ts`, `stats.ts`, `useEntries.ts`, `App.tsx`, then any component.
+## Libraries
 
-## If you know Unity
-
-| Here | Roughly like |
+| Library | Why |
 | --- | --- |
-| Component | A prefab with its script |
-| Props | Public fields set in the Inspector |
-| State (`useState`) | A private field, except changing it redraws the component |
-| `useEffect` and its returned function | `OnEnable` and `OnDisable` |
-| `localStorage` | `PlayerPrefs` |
-
-The big difference: in Unity you change objects (`text.text = "5"`). In React you describe what the screen should look like for the current state, and React makes the changes.
-
-## What to do next
-
-Small, to learn your way around:
-
-1. Change an XP value or a rank colour.
-2. Add an activity in `activities.ts`, such as reading or sleep.
-3. Add a badge in `badges.ts`, such as reaching level 10.
-
-Medium, to learn React:
-
-4. Add an optional note to entries. Old entries won't have one, so the type needs `note?: string`.
-5. Let people edit an entry's activity and date.
-6. Give a weekly goal, such as 3 gym sessions. Think about which part is an entry and which is a setting.
-
-Large, to become full-stack:
-
-7. Put it online with a free static host.
-8. Build a small API (`GET`, `POST` and `DELETE /entries`) with a database. `entryStorage.ts` and `useEntries.ts` are the main files to change, and you will need loading and error states.
-9. Add accounts, so each person only sees their own entries.
+| `@dnd-kit/core`, `@dnd-kit/sortable` | Drag and drop that works with mouse, touch and keyboard |
+| `zustand` | Shares data between blocks without passing it through every component |
+| `zod` | Checks saved data and imported backups before they are used |
+| `lucide-react` | Icons |
+| `@fontsource-variable/rubik` | The font, served with the app |
+| `vitest` | Tests |
 
 ## Good to know
 
-Entries live in the browser you used, so your phone and laptop have separate lists, and clearing site data deletes them. Step 8 fixes that.
+Everything lives in the browser you used. Your phone and laptop have separate copies, and clearing site data deletes them. Export a backup from Settings now and then.

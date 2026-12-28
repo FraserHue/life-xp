@@ -19,4 +19,10 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // Block files export a definition next to their component. The only cost is
+    // that saving one reloads the page instead of updating it in place.
+    files: ['src/blocks/*.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
 ])

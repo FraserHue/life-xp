@@ -1,27 +1,38 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { useUi, type ToastMessage } from "../store/uiStore";
 
 const VISIBLE_MS = 7000;
 
-type Props = {
-  title: string;
-  detail: string;
-  onUndo: () => void;
-  onDismiss: () => void;
-};
+function dismiss() {
+  useUi.setState({ toast: null });
+}
 
-export default function Toast({ title, detail, onUndo, onDismiss }: Props) {
+export default function Toast({ toast }: { toast: ToastMessage }) {
+  const ref = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    const timer = setTimeout(onDismiss, VISIBLE_MS);
+    // A popover sits above open dialogs, which a high z-index can't do.
+    ref.current?.showPopover?.();
+    const timer = setTimeout(dismiss, VISIBLE_MS);
     return () => clearTimeout(timer);
-  }, [onDismiss]);
+  }, []);
 
   return (
-    <div className="toast">
+    <div className="toast" popover="manual" ref={ref}>
       <div>
-        <strong>{title}</strong>
-        {detail && <span>{detail}</span>}
+        <strong>{toast.title}</strong>
+        {toast.detail && <span>{toast.detail}</span>}
       </div>
-      <button onClick={onUndo}>Undo</button>
+      {toast.undo && (
+        <button
+          onClick={() => {
+            toast.undo?.();
+            dismiss();
+          }}
+        >
+          Undo
+        </button>
+      )}
     </div>
   );
 }
