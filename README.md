@@ -16,7 +16,10 @@ npm run dev
 | `npm run dev` | Runs the app and updates it as you save files |
 | `npm test` | Runs the tests once |
 | `npm run lint` | Looks for common mistakes |
-| `npm run build` | Type-checks, then builds the version you would put online |
+| `npm run build` | Type-checks, then builds the version that goes online |
+| `npm run preview` | Runs that built version, including offline support |
+| `npm run desktop` | Opens the Windows app for testing, with its own separate test data |
+| `npm run desktop:build` | Makes the installer and portable `.exe` in `release/` |
 
 ## How it fits together
 
@@ -86,8 +89,40 @@ src/
 | `zod` | Checks saved data and imported backups before they are used |
 | `lucide-react` | Icons |
 | `@fontsource-variable/rubik` | The font, served with the app |
+| `vite-plugin-pwa` | Makes the app installable and work offline |
+| `electron`, `electron-builder` | The Windows app and its `.exe` files |
 | `vitest` | Tests |
+
+## Install and offline
+
+The built app is a PWA (progressive web app): it can be installed from the browser and opens without a connection. `vite.config.ts` holds its name, colours and icons, and the icon files are in `public/`.
+
+A service worker keeps a copy of the app's files on the device. After you deploy a change, open copies keep running the old version until you press **Update now** in the message they show. Your data is not part of that copy, so updates don't touch it.
+
+## Deploy
+
+Vercel recognises Vite projects, so there is no config file. Import the GitHub repository at vercel.com and keep the suggested settings. After that, every push to `main` updates the live site.
+
+## Windows app
+
+The Windows app shows the same dashboard in its own window, using Electron. One set of code is built twice: `npm run build` makes the website in `dist/`, and the desktop scripts make a copy without the service worker in `dist-desktop/`.
+
+```
+electron/
+  main.js        windows, tray, start with Windows
+  preload.cjs    the only bridge between the page and the desktop
+  protocol.js    serves the built files offline, from app://life-xp/
+  state.js       remembers window positions and desktop settings
+  installer.nsh  tidies up on uninstall
+electron-builder.yml   how the .exe files are made
+```
+
+The page can't use Node or Electron directly. It only gets `window.desktop`, described in `src/desktop.ts`. On the website that doesn't exist, so the desktop settings are hidden.
+
+Your data is in `%APPDATA%\Life XP`, outside the program's folder, so updating or uninstalling keeps it. The installed and portable versions share it.
+
+To release an update, raise `version` in `package.json`, run `npm run desktop:build` and run the new installer over the old one. Never change `appId`, the `Life XP` folder name or `app://life-xp`, because Windows and your saved data depend on them.
 
 ## Good to know
 
-Everything lives in the browser you used. Your phone and laptop have separate copies, and clearing site data deletes them. Export a backup from Settings now and then.
+Everything lives in the browser you used, separately for each web address. Your phone, your laptop, `localhost`, the live site and the Windows app all have their own copies, and clearing site data deletes them. On an iPhone, the installed app is separate from Safari too. Export a backup from Settings now and then.

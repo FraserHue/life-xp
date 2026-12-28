@@ -28,5 +28,8 @@ export function useTheme() {
       root.style.removeProperty("--accent");
       root.style.removeProperty("--accent-ink");
     }
+    // Colours the phone's status bar or the app window's title bar to match.
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    themeColor?.setAttribute("content", getComputedStyle(root).backgroundColor);
   }, [scheme, level, isDark, accent]);
 }

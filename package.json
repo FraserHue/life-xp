@@ -1,15 +1,22 @@
 {
   "name": "life-xp",
+  "productName": "Life XP",
+  "description": "A productivity dashboard that feels like a game.",
+  "author": "Life XP",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
+  "main": "electron/main.js",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "desktop:web": "tsc -b && vite build --mode desktop",
+    "desktop": "npm run desktop:web && electron .",
+    "desktop:build": "npm run desktop:web && electron-builder --win --publish never"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -27,6 +34,8 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
@@ -34,6 +43,7 @@
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.76.0",
     "vite": "^8.4.5",
+    "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
   }
 }

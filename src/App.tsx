@@ -6,6 +6,7 @@ import SettingsDialog from "./components/SettingsDialog";
 import TabBar from "./components/TabBar";
 import Toast from "./components/Toast";
 import TopBar from "./components/TopBar";
+import UpdateNotice from "./components/UpdateNotice";
 import { useFocusTimer } from "./hooks/useFocusTimer";
 import { useTheme } from "./hooks/useTheme";
 import { useUi } from "./store/uiStore";
@@ -23,6 +24,7 @@ export default function App() {
           Your browser wouldn't save that. Changes will be lost when you close this page.
         </p>
       )}
+      <UpdateNotice />
       <TabBar />
       <Dashboard />
 

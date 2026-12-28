@@ -1,12 +1,14 @@
 import { Download, Upload } from "lucide-react";
 import { useState, type ChangeEvent } from "react";
+import { desktop } from "../desktop";
 import type { Layout } from "../layout/layout";
 import { RANK_SCHEME, schemes } from "../layout/themes";
-import { downloadBackup, readBackup, type Backup } from "../store/backup";
+import { exportBackup, readBackup, type Backup } from "../store/backup";
 import { updateData, useData } from "../store/dataStore";
 import { updateLayout, useLayout } from "../store/layoutStore";
 import { showToast, useUi } from "../store/uiStore";
 import ColorPicker from "./ColorPicker";
+import DesktopSection from "./DesktopSection";
 import Dialog from "./Dialog";
 
 const modes: { id: Layout["mode"]; name: string }[] = [
@@ -71,6 +73,7 @@ export default function SettingsDialog() {
         Play sounds
       </label>
 
+      {desktop && <DesktopSection />}
       <BackupSection />
     </Dialog>
   );
@@ -106,9 +109,9 @@ function BackupSection() {
   return (
     <section className="stack">
       <h3>Backup</h3>
-      <p className="muted">Everything lives in this browser. Export a file to keep it safe or move it to another device.</p>
+      <p className="muted">Everything lives {desktop ? "on this computer" : "in this browser"}. Export a file to keep it safe or move it to another device.</p>
       <div className="row">
-        <button className="button" onClick={downloadBackup}>
+        <button className="button" onClick={() => void exportBackup()}>
           <Download aria-hidden /> Export
         </button>
         <label className="button file-button">

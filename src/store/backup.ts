@@ -24,11 +24,29 @@ export function createBackup(): string {
   return JSON.stringify(backup, null, 2);
 }
 
-export function downloadBackup() {
-  const url = URL.createObjectURL(new Blob([createBackup()], { type: "application/json" }));
+export async function exportBackup() {
+  const name = `life-xp-${toDayKey(Date.now())}.json`;
+  const file = new File([createBackup()], name, { type: "application/json" });
+
+  // Installed iPhone apps handle downloads badly, but can share a file, and
+  // "Save to Files" is in that menu. Where sharing isn't possible, download.
+  const isTouchDevice = window.matchMedia("(pointer: coarse)").matches;
+  if (isTouchDevice && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return;
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return; // closed the menu
+    }
+  }
+  download(file);
+}
+
+function download(file: File) {
+  const url = URL.createObjectURL(file);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `life-xp-${toDayKey(Date.now())}.json`;
+  link.download = file.name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }

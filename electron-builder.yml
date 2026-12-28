@@ -1,0 +1,49 @@
+# How "npm run desktop:build" turns the app into .exe files.
+# Before sharing a new version, raise "version" in package.json.
+
+appId: com.lifexp.desktop # never change: Windows uses it to find the version to update
+productName: Life XP
+
+directories:
+  output: release
+  buildResources: electron
+
+# Everything the website needs is already bundled into dist-desktop, so
+# node_modules can stay out.
+files:
+  - electron/*.{js,cjs,ico}
+  - dist-desktop/**
+  - "!node_modules/**"
+
+electronLanguages: [en-US, en-GB]
+
+win:
+  icon: electron/icon.ico
+  target:
+    - target: nsis # the installer
+      arch: x64
+    - target: portable # one file that runs without installing
+      arch: x64
+
+nsis:
+  oneClick: true # installs for you only, with no admin password
+  perMachine: false
+  include: electron/installer.nsh
+  deleteAppDataOnUninstall: false # uninstalling keeps what you've logged
+  artifactName: Life-XP-Setup-${version}.exe
+
+portable:
+  artifactName: Life-XP-Portable-${version}.exe
+
+# Switch off Electron features this app doesn't use, so nobody can use the .exe
+# to run other code.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+  enableEmbeddedAsarIntegrityValidation: true
+  grantFileProtocolExtraPrivileges: false
+
+toolsets:
+  winCodeSign: 1.1.0 # the default one fails to unpack on Windows without admin rights

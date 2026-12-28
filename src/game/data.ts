@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+// Stops Zod generating code while running, which the desktop app's security
+// rules block. Checking works the same without it.
+z.config({ jitless: true });
+
 // The shape of everything you've done. Zod checks data while the app runs
 // (saved data, imported backups), and the TypeScript types come from the same
 // definition, so the two can't disagree.

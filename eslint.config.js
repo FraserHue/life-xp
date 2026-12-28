@@ -6,7 +6,7 @@ import tseslint from 'typescript-eslint'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'dist-desktop', 'release']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -18,6 +18,12 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+  },
+  {
+    // The desktop app runs in Node, not in a browser.
+    files: ['electron/*.{js,cjs}'],
+    extends: [js.configs.recommended],
+    languageOptions: { globals: globals.node },
   },
   {
     // Block files export a definition next to their component. The only cost is

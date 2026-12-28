@@ -137,7 +137,7 @@ input[type="checkbox"] { width: 24px; height: 24px; margin: 0; flex: none; accen
 /* ---------- Page ---------- */
 .app { padding: 0 16px 120px; transition: padding 0.25s; }
 .warning { margin: 12px 0 0; background: #fff; color: #a01c10; padding: 12px 16px; border-radius: 12px; font-weight: 600; }
-.topbar, .tabs, .grid { max-width: 1280px; margin-inline: auto; }
+.topbar, .tabs, .grid, .update-notice { max-width: 1280px; margin-inline: auto; }
 
 .topbar {
   position: sticky; top: 0; z-index: 5;
@@ -148,6 +148,9 @@ input[type="checkbox"] { width: 24px; height: 24px; margin: 0; flex: none; accen
   box-shadow: 0 0 0 100vmax var(--world); clip-path: inset(0 -100vmax);
 }
 :root[data-mode="dark"] .topbar { background: var(--page); box-shadow: 0 0 0 100vmax var(--page); color: #fff; }
+.update-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 0 12px; padding: 12px 12px 12px 20px; border-radius: var(--radius); background: var(--surface); font-weight: 600; }
+.update-notice .grow { flex-basis: 220px; }
+
 .topbar-level { font-size: 1rem; font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
 .topbar-level > span:last-child {
   min-width: 40px; padding: 4px 8px; text-align: center; border-radius: 10px;
@@ -376,3 +379,22 @@ input[type="checkbox"] { width: 24px; height: 24px; margin: 0; flex: none; accen
   .boss:not([data-beaten="true"]) .boss-face { animation: hit 0.35s ease-out; }
 }
 @keyframes hit { 25% { transform: translateX(-8px) rotate(-8deg); } 60% { transform: translateX(6px) rotate(6deg); } }
+
+/* ---------- Floating timer window (desktop app only) ---------- */
+.timer-window { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); }
+.timer-window header { display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 2px 14px; background: var(--world); color: var(--on-world); -webkit-app-region: drag; user-select: none; }
+.timer-window h1 { font-size: 0.875rem; font-weight: 700; }
+.timer-window header button { color: inherit; width: 32px; height: 32px; -webkit-app-region: no-drag; }
+.timer-window header button:hover { background: var(--world-deep); color: inherit; }
+.timer-window main { flex: 1; display: grid; align-content: center; padding: 10px 12px; overflow-y: auto; }
+.timer-window form > .muted { display: none; }
+.timer-window form .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.timer-window form .chip { padding: 4px; }
+.timer-window .minutes { grid-column: 1 / -1; }
+.timer-window .minutes input { width: auto; flex: 1; }
+.timer-window .timer { gap: 10px; }
+.timer-window .timer-face { width: 140px; }
+.timer-window .timer-face strong { font-size: 2rem; }
+.timer-window .timer .button { padding: 6px 10px; font-size: 0.875rem; }
+/* There is only room for one button while it asks "are you sure?". */
+.timer-window .timer .row:has([data-asking="true"]) > :not([data-asking="true"]) { display: none; }
